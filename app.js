@@ -27,6 +27,8 @@ const title=n=>(n===300?t('Дом','House'):t('Квартира','Apartment'))+'
 const asset=(n,i)=>'assets/'+n+'-'+i+'.webp';
 function openGallery(name,description,slides,pdf){
  current=slides;slide=0;
+ modal.classList.toggle('album',slides.length>8);
+ $('#thumbnails').replaceChildren();setOverview(false);
  $('#modalTitle').textContent=name;
  $('.intro').textContent=description;
  modal.classList.toggle('photos',!pdf);
@@ -50,6 +52,46 @@ function clubCard(){
  btn.onclick=()=>openGallery(name,description,slides);
  return btn
 }
+function repairCard(){
+ const name=t('Ремонт холодильников','Refrigerator repair');
+ const description=t('Диагностировал неисправности и ремонтировал бытовые холодильники.','I diagnosed faults and repaired household refrigerators.');
+ const photos=Array.from({length:184},(_,index)=>{
+  const n=index+1;
+  return {src:'assets/repair/'+String(n).padStart(3,'0')+'.jpg',index,caption:name}
+ });
+ // Lead with the pressure gauge. Keep the two sets in their original order after it.
+ photos.unshift(photos.splice(45,1)[0]);
+ const btn=document.createElement('button');
+ btn.id='repair';btn.className='card photo-card';btn.dataset.kind='more';
+ btn.setAttribute('aria-haspopup','dialog');
+ btn.innerHTML='<div class="illustration"><img src="'+photos[0].src+'" width="1280" height="960" loading="lazy" alt=""></div><div class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></div><span class="details">'+t('Частная практика · Санкт-Петербург · 2022–2023','Self-employed · St Petersburg · 2022–2023')+' · '+photos.length+t(' фото',' photos')+'</span>';
+ btn.onclick=()=>openGallery(name,description,photos);
+ return btn
+}
+function setOverview(visible){
+ const grid=$('#thumbnails'),button=$('.overview');
+ grid.hidden=!visible;
+ button.setAttribute('aria-expanded',String(visible));
+ button.textContent=visible?t('К фотографии','Back to photo'):t('Все фото','All photos');
+ if(!visible)return;
+ if(!grid.children.length){
+  const fragment=document.createDocumentFragment();
+  current.forEach(({index},i)=>{
+   const tile=document.createElement('button');
+   tile.dataset.number=i+1;
+   tile.setAttribute('aria-label',t('Фото ','Photo ')+(i+1));
+   tile.style.setProperty('--tile',(index%8)*100/7+'% '+Math.floor(index/8)*100/22+'%');
+   tile.onclick=()=>{setOverview(false);showSlide(i-slide);button.focus({preventScroll:true})};
+   fragment.append(tile)
+  });
+  grid.append(fragment)
+ }
+ grid.querySelector('[aria-current]')?.removeAttribute('aria-current');
+ const active=grid.children[slide];
+ active.setAttribute('aria-current','true');
+ active.scrollIntoView({block:'center',behavior:'instant'})
+}
+$('.overview').onclick=()=>setOverview($('#thumbnails').hidden);
 function cards(){
  $('.grid').replaceChildren();
  for(const p of projects){
@@ -60,15 +102,10 @@ function cards(){
   btn.onclick=()=>openGallery(title(n),p[en?10:9],order.map(i=>({src:asset(n,i),caption:t('Лист ','Sheet ')+p[6][i]+' · '+p[en?8:7][i]})),{n,mb});
   $('.grid').append(btn)
  }
- for(const [kind,name,when,summary,link,label] of [
-  ['repair',t('Ремонт холодильников','Refrigerator repair'),t('Частная практика · Санкт-Петербург · 2022–2023','Self-employed · St Petersburg · 2022–2023'),t('Диагностировал неисправности и ремонтировал бытовые холодильники.','I diagnosed faults and repaired household refrigerators.'),'#experience',t('Опыт работы','Work experience')],
-  ['hydro',t('Гидропонная установка','Hydroponic system'),t('Гидропоника · Личный проект','Hydroponics · Personal project'),t('Спроектировал установку для выращивания растений в помещении с искусственным освещением и автоматическим управлением микроклиматом.','I designed an indoor hydroponic system with artificial lighting and automated climate control.'),'#about',t('Обо мне','About me')]
- ]){
-  const card=document.createElement('article');card.className='card feature';card.dataset.kind=kind;
-  card.innerHTML='<div class="illustration"><img src="assets/'+(kind==='hydro'?'more':kind)+'.svg" alt="" loading="lazy"></div><h3>'+name+'</h3><span class="details">'+when+'</span><p>'+summary+'</p><a href="'+link+'">'+label+' <svg class="down"><use href="#arrow"/></svg></a>';
-  $('.grid').append(card)
- }
- $('.grid').append(clubCard());
+ const hydro=document.createElement('article');hydro.className='card feature';hydro.dataset.kind='hydro';
+ const summary=t('Спроектировал установку для выращивания растений в помещении с искусственным освещением и автоматическим управлением микроклиматом.','I designed an indoor hydroponic system with artificial lighting and automated climate control.');
+ hydro.innerHTML='<div class="illustration"><img src="assets/more.svg" alt="" loading="lazy"></div><h3>'+t('Гидропонная установка','Hydroponic system')+'</h3><span class="details">'+t('Гидропоника · Личный проект','Hydroponics · Personal project')+'</span><p>'+summary+'</p><a href="#about">'+t('Обо мне','About me')+' <svg class="down"><use href="#arrow"/></svg></a>';
+ $('.grid').append(repairCard(),hydro,clubCard());
  applyFilter()
 }
 function applyFilter(){
@@ -80,13 +117,32 @@ function showSlide(offset){
  slide=(slide+offset+current.length)%current.length;
  const {src,caption}=current[slide];
  $('.sheet').classList.remove('zoom');$('.sheet img').src=src;$('.sheet img').alt=caption;
- $('.pager span').textContent=(modal.classList.contains('photos')?(slide+1)+' / '+current.length+' · ':'')+caption
+ const counter=(slide+1)+' / '+current.length;
+ if(modal.classList.contains('album')){
+  $('.pager span').textContent=t('Фото ','Photo ')+counter;
+  $('.sheet img').alt=caption+' · '+counter
+ }else $('.pager span').textContent=(modal.classList.contains('photos')?counter+' · ':'')+caption
 }
 $('.prev').onclick=()=>showSlide(-1);$('.next').onclick=()=>showSlide(1);
 $('.sheet img').onclick=e=>{const s=$('.sheet'),r=e.target.getBoundingClientRect();if(s.classList.toggle('zoom')){s.scrollLeft=(e.clientX-r.left)/r.width*e.target.clientWidth-s.clientWidth/2;s.scrollTop=(e.clientY-r.top)/r.height*e.target.clientHeight-s.clientHeight/2}};
 $('.close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-modal.onkeydown=e=>{if(e.key==='ArrowRight')showSlide(1);if(e.key==='ArrowLeft')showSlide(-1)};
+document.addEventListener('keydown',e=>{
+ if(!modal.open||!$('#thumbnails').hidden||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();showSlide(e.key==='ArrowRight'?1:-1)
+ }
+});
+let startTouch=null;
+$('.sheet').addEventListener('touchstart',e=>{
+ startTouch=e.touches.length===1&&modal.classList.contains('photos')&&!$('.sheet').classList.contains('zoom')?e.touches[0]:null
+},{passive:true});
+$('.sheet').addEventListener('touchend',e=>{
+ if(!startTouch)return;
+ const dx=e.changedTouches[0].clientX-startTouch.clientX,dy=e.changedTouches[0].clientY-startTouch.clientY;
+ startTouch=null;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();showSlide(dx<0?1:-1)}
+},{passive:false});
 $$('.filters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;applyFilter()});
 function menu(open){$('header').classList.toggle('show',open);$('#menu').setAttribute('aria-expanded',String(open))}
 $('#menu').onclick=()=>menu(!$('header').classList.contains('show'));
@@ -107,11 +163,13 @@ function language(){
 $('#lang').onclick=()=>{en=!en;language();try{localStorage.setItem('ak-language',en?'en':'ru')}catch{}};
 try{en=localStorage.getItem('ak-language')==='en'}catch{}
 language();
-function openClubLink(){
- if(location.hash!=='#kolibri'||modal.open)return;
- filter='hydro';applyFilter();
- $('#kolibri').scrollIntoView({block:'center',behavior:'instant'});
- $('#kolibri').click()
+function openProjectLink(){
+ if(!['#kolibri','#repair'].includes(location.hash))return;
+ if(modal.open)modal.close();
+ const project=$(location.hash);
+ filter=project.dataset.kind;applyFilter();
+ project.scrollIntoView({block:'center',behavior:'instant'});
+ project.click()
 }
-window.addEventListener('hashchange',openClubLink);
-openClubLink();
+window.addEventListener('hashchange',openProjectLink);
+openProjectLink();

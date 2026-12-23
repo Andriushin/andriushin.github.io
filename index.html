@@ -4,8 +4,8 @@
 <title>Кирилл Андрюшин — инженер</title>
 <meta name="description" content="Портфолио Кирилла Андрюшина. Электрика, автоматизация жилых домов, проектирование и монтаж.">
 <meta name="theme-color" content="#141c1c">
-<link rel="icon" href="assets/ak.svg"><link rel="stylesheet" href="style.css?v=kolibri">
-<script defer src="app.js?v=kolibri"></script><script defer src="assets/vendor/three.min.js"></script><script defer src="assets/daisy-face.js"></script><script defer src="grow.js"></script>
+<link rel="icon" href="assets/ak.svg"><link rel="stylesheet" href="style.css?v=repair">
+<script defer src="app.js?v=repair"></script><script defer src="assets/vendor/three.min.js"></script><script defer src="assets/daisy-face.js"></script><script defer src="grow.js"></script>
 </head>
 <body id="top">
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -37,7 +37,7 @@
 </div></div>
 </section>
 <section id="projects"><div class="bar"><h2 data-en="Projects">Проекты</h2>
-<div class="filters"><button data-filter="all" aria-pressed="true" data-en="All">Все</button><button data-filter="home" aria-pressed="false" data-en="Smart homes">Умные дома</button><button data-filter="repair" aria-pressed="false" data-en="Refrigerator repair">Ремонт холодильников</button><button data-filter="hydro" aria-pressed="false" data-en="Hydroponics">Гидропоника</button><button data-filter="more" aria-pressed="false" data-en="Other">Прочее</button></div>
+<div class="filters"><button data-filter="all" aria-pressed="true" data-en="All">Все</button><button data-filter="home" aria-pressed="false" data-en="Smart homes">Умные дома</button><button data-filter="hydro" aria-pressed="false" data-en="Hydroponics">Гидропоника</button><button data-filter="more" aria-pressed="false" data-en="Other">Прочее</button></div>
 </div><div class="grid"></div><p class="empty-projects" role="status" hidden data-en="No projects in this category yet.">В этой категории пока нет проектов.</p></section>
 <section id="experience" class="split"><div><h2 data-en="Experience">Опыт</h2><img class="portrait" loading="lazy" src="assets/experience.webp" alt="Кирилл Андрюшин в каске и защитных очках" width="1536" height="1024"></div>
 <div><article><small data-en="May 2023 – Oct 2025 · St Petersburg">Май 2023 — октябрь 2025 · Санкт-Петербург</small>
@@ -61,7 +61,10 @@
 </div>
 <dialog aria-labelledby="modalTitle">
 <div class="panel"><div class="bar"><h3 id="modalTitle"></h3><button class="close" aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
-<p class="intro"></p><div class="sheet"><img alt=""></div>
+<p class="intro"></p>
+<button type="button" class="overview" aria-expanded="false" aria-controls="thumbnails"></button>
+<div id="thumbnails" hidden></div>
+<div class="sheet"><img alt=""></div>
 <div class="pager"><button class="prev" aria-label="Назад"><svg class="left"><use href="#arrow"/></svg></button><span aria-live="polite"></span><button class="next" aria-label="Далее"><svg><use href="#arrow"/></svg></button></div>
 <a class="btn pdf" target="_blank" rel="noopener"><span></span><svg><use href="#open"/></svg></a></div>
 </dialog>
