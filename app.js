@@ -28,6 +28,7 @@ const asset=(n,i)=>'assets/'+n+'-'+i+'.webp';
 function openGallery(name,description,slides,pdf){
  current=slides;slide=0;
  modal.classList.toggle('album',slides.length>8);
+ modal.classList.toggle('single',slides.length===1);
  $('#thumbnails').replaceChildren();setOverview(false);
  $('#modalTitle').textContent=name;
  $('.intro').textContent=description;
@@ -50,6 +51,18 @@ function clubCard(){
  btn.innerHTML='<div class="illustration"><img src="'+slides[0].src+'" width="1280" height="960" loading="lazy" alt=""></div><div class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></div><span class="details">'+t('Гидропоника · 2 фото','Hydroponics · 2 photos')+'</span>';
  const description=t('Дополнительный свет для растений включается и выключается с помощью двух розеток-таймеров.','Two plug-in timers switch the supplemental grow lights on and off.');
  btn.onclick=()=>openGallery(name,description,slides);
+ return btn
+}
+function kitchenCard(){
+ const name=t('Внедрение системы периодического затопления в кухонный гарнитур.','Integrating an ebb and flow system into kitchen cabinetry.');
+ const description=t('Свежая зелень, ягоды и съедобные цветы всегда под рукой.','Fresh greens, berries and edible flowers are always within reach.');
+ const src='assets/kitchen.webp';
+ const caption=t('Растения под подсветкой вдоль кухонной столешницы','Plants under grow lights along the kitchen counter');
+ const btn=document.createElement('button');
+ btn.id='kitchen';btn.className='card photo-card';btn.dataset.kind='hydro';
+ btn.setAttribute('aria-haspopup','dialog');
+ btn.innerHTML='<span class="illustration"><img src="'+src+'" width="965" height="1280" loading="lazy" alt=""></span><span class="kitchen-copy"><span class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></span><span class="details">'+description+'</span></span>';
+ btn.onclick=()=>openGallery(name,description,[{src,caption}]);
  return btn
 }
 function repairCard(){
@@ -106,7 +119,7 @@ function cards(){
  const hydro=document.createElement('article');hydro.className='card feature';hydro.dataset.kind='hydro';
  const summary=t('Спроектировал установку для выращивания растений в помещении с искусственным освещением и автоматическим управлением микроклиматом.','I designed an indoor hydroponic system with artificial lighting and automated climate control.');
  hydro.innerHTML='<div class="illustration"><img src="assets/more.svg" alt="" loading="lazy"></div><h3>'+t('Гидропонная установка','Hydroponic system')+'</h3><span class="details">'+t('Гидропоника · Личный проект','Hydroponics · Personal project')+'</span><p>'+summary+'</p><a href="#about">'+t('Обо мне','About me')+' <svg class="down"><use href="#arrow"/></svg></a>';
- $('.grid').append(repairCard(),hydro,clubCard());
+ $('.grid').append(repairCard(),hydro,clubCard(),kitchenCard());
  applyFilter()
 }
 function applyFilter(){
@@ -129,14 +142,14 @@ $('.sheet img').onclick=e=>{const s=$('.sheet'),r=e.target.getBoundingClientRect
 $('.close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 document.addEventListener('keydown',e=>{
- if(!modal.open||!$('#thumbnails').hidden||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(!modal.open||current.length<2||!$('#thumbnails').hidden||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
   e.preventDefault();showSlide(e.key==='ArrowRight'?1:-1)
  }
 });
 let startTouch=null;
 $('.sheet').addEventListener('touchstart',e=>{
- startTouch=e.touches.length===1&&modal.classList.contains('photos')&&!$('.sheet').classList.contains('zoom')?e.touches[0]:null
+ startTouch=e.touches.length===1&&current.length>1&&modal.classList.contains('photos')&&!$('.sheet').classList.contains('zoom')?e.touches[0]:null
 },{passive:true});
 $('.sheet').addEventListener('touchend',e=>{
  if(!startTouch)return;
@@ -165,7 +178,7 @@ $('#lang').onclick=()=>{en=!en;language();try{localStorage.setItem('ak-language'
 try{en=localStorage.getItem('ak-language')==='en'}catch{}
 language();
 function openProjectLink(){
- if(!['#kolibri','#repair'].includes(location.hash))return;
+ if(!['#kolibri','#repair','#kitchen'].includes(location.hash))return;
  if(modal.open)modal.close();
  const project=$(location.hash);
  filter=project.dataset.kind;applyFilter();

@@ -114,9 +114,19 @@ section:not(.hero),footer{padding:36px 0 45px}
 #repair .backdrop{position:absolute;inset:0;filter:blur(20px) brightness(.66);transform:scale(1.25)}
 #repair img:last-child{position:relative;object-fit:contain;object-position:center;transform:none}
 .photo-card .cardline{align-items:flex-start;gap:12px}
+#kitchen .illustration{display:block;width:100%}
+#kitchen img{object-position:center 36%}
+#kitchen strong{text-wrap:balance}
+#kitchen .details{margin-top:14px;font-size:18px;text-wrap:pretty}
+@media(min-width:671px){
+ #kitchen:not([hidden]){display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:3vw}
+ #kitchen .cardline{margin:0}
+}
+.single .pager{display:none}
 .photos .pdf,.intro:empty{display:none}
 .photos .intro{text-wrap:balance}
 .photos .sheet:not(.zoom){height:min(58dvh,580px)}
+.single .sheet:not(.zoom){height:min(68dvh,780px,112vw)}
 .photos .sheet:not(.zoom) img{max-height:100%;width:100%;height:100%}
 .photos .pager{padding-bottom:0}
 .photos .bar{align-items:flex-start}
