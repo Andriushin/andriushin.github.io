@@ -62,6 +62,7 @@ small{margin:0 0 14px;color:var(--accent)}
 #experience article p{margin-top:17px}
 #experience article+article{border-top:1px solid var(--rule);margin-top:36px;padding-top:36px}
 .portrait{width:94%;height:auto;margin-top:36px;border-radius:12px}
+#experience .portrait{object-position:72% center}
 .lead{font-size:clamp(25px,2.25vw,37px);letter-spacing:-.044em;line-height:1.2}
 .downloads{flex-wrap:wrap;gap:28px;font-size:17px;font-weight:590;margin-top:26px}
 .downloads svg{width:17px}

@@ -75,7 +75,8 @@ function language(){
  $('.cv').href='docs/Kirill-Andriushin-'+t('RU','CV')+'.pdf';
  $$('[data-en]').forEach(x=>{x.dataset.ru??=x.textContent;x.textContent=en?x.dataset.en:x.dataset.ru});
  for(const [sel,ru,eg] of [['.close','Закрыть','Close'],['.prev','Назад','Previous'],['.next','Далее','Next'],['#menu','Меню','Menu'],['canvas','Гидропонная установка. Поверните горшок мышью или стрелками. Клавиша Home вернёт исходный вид.','Hydroponic planter. Drag or press the arrow keys to turn. Press Home to reset.']])$(sel).setAttribute('aria-label',t(ru,eg));
- $('.portrait').alt=t('Кирилл Андрюшин','Kirill Andriushin');cards()
+ $('#experience .portrait').alt=t('Кирилл Андрюшин в каске и защитных очках','Kirill Andriushin wearing a hard hat and safety glasses');
+ $('#about .portrait').alt=t('Кирилл Андрюшин','Kirill Andriushin');cards()
 }
 $('#lang').onclick=()=>{en=!en;language();try{localStorage.setItem('ak-language',en?'en':'ru')}catch{}};
 try{en=localStorage.getItem('ak-language')==='en'}catch{}
