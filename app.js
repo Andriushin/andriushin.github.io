@@ -59,12 +59,13 @@ function repairCard(){
   const n=index+1;
   return {src:'assets/repair/'+String(n).padStart(3,'0')+'.jpg',index,caption:name}
  });
- // Lead with the pressure gauge. Keep the two sets in their original order after it.
+ // Keep the published gallery numbering independent of the project cover.
  photos.unshift(photos.splice(45,1)[0]);
+ const cover=photos.find(photo=>photo.index===137);
  const btn=document.createElement('button');
  btn.id='repair';btn.className='card photo-card';btn.dataset.kind='more';
  btn.setAttribute('aria-haspopup','dialog');
- btn.innerHTML='<div class="illustration"><img src="'+photos[0].src+'" width="1280" height="960" loading="lazy" alt=""></div><div class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></div><span class="details">'+t('Частная практика · Санкт-Петербург · 2022–2023','Self-employed · St Petersburg · 2022–2023')+' · '+photos.length+t(' фото',' photos')+'</span>';
+ btn.innerHTML='<div class="illustration"><img class="backdrop" src="'+cover.src+'" loading="lazy" alt=""><img src="'+cover.src+'" width="960" height="1280" loading="lazy" alt=""></div><div class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></div><span class="details">'+t('Частная практика · Санкт-Петербург · 2022–2023','Self-employed · St Petersburg · 2022–2023')+' · '+photos.length+t(' фото',' photos')+'</span>';
  btn.onclick=()=>openGallery(name,description,photos);
  return btn
 }
