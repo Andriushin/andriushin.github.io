@@ -38,7 +38,42 @@ function openGallery(name,description,slides,pdf,notice=''){
   $('.pdf').href='docs/'+pdf.n+'.pdf';
   $('.pdf span').textContent=t('Открыть PDF','Open PDF')+' · '+pdf.mb+t(' МБ',' MB')
  }else $('.pdf').removeAttribute('href');
- showSlide(0);modal.showModal();modal.scrollTop=0
+ const video=slides[0].video;
+ modal.classList.toggle('video-project',!!video);
+ $('.video-frame').replaceChildren();
+ if(video){
+  const player=document.createElement('iframe');
+  player.title=name;
+  player.src='https://www.youtube-nocookie.com/embed/'+video+'?playsinline=1';
+  player.referrerPolicy='strict-origin-when-cross-origin';
+  player.allow='encrypted-media; picture-in-picture; fullscreen';
+  player.allowFullscreen=true;
+  $('.video-frame').append(player);
+  $('.watch-link').href='https://youtu.be/'+video
+ }else showSlide(0);
+ modal.showModal();modal.scrollTop=0
+}
+modal.addEventListener('close',()=>{if(!modal.open)$('.video-frame').replaceChildren()});
+function ebbCard(){
+ const name=t('Мой ebb-and-flow из сантеха','My ebb-and-flow system made from plumbing parts');
+ const category=t('Гидропоника · Личный проект','Hydroponics · Personal project');
+ const description=t(
+  'Сделал систему из множества составных деталей, чтобы в процессе использования можно было разбирать и собирать как конструктор.',
+  'I built the system from lots of individual parts so I could take it apart and put it back together like a construction set whenever I needed to.'
+ );
+ const tagline=t('ДА, ЭТО ЛЕГО ДЛЯ РАСТЕНИЕВОДОВ','YES, IT’S LEGO FOR PLANT GROWERS');
+ const btn=document.createElement('button');
+ btn.id='ebb-and-flow';btn.className='card photo-card';btn.dataset.kind='hydro';
+ btn.setAttribute('aria-haspopup','dialog');
+ const cover=[1,2,3].map(i=>'<span><img loading="lazy" src="assets/ebb-'+i+'.webp" alt=""></span>').join('');
+ btn.innerHTML='<span class="illustration triptych">'+cover+'</span><span class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></span><span class="details">'+category+'</span><span class="ebb-description">'+description+'</span><span class="ebb-tagline">'+tagline+'</span>';
+ const heading=btn.querySelector('strong');
+ heading.innerHTML=name.replace('ebb-and-flow','<span>ebb-and-flow</span>');
+ btn.onclick=()=>{
+  openGallery(name,description+'\n\n'+tagline,[{video:'zula2UKHLxA'}]);
+  $('#modalTitle').innerHTML=heading.innerHTML
+ };
+ return btn
 }
 function clubCard(){
  const name=t('Досветка растений в семейном клубе «Колибри»','Supplemental lighting for plants at Kolibri Family Club');
@@ -131,10 +166,7 @@ function cards(){
   btn.onclick=()=>openGallery(title(n),p[en?10:9],order.map(i=>({src:asset(n,i),caption:t('Лист ','Sheet ')+p[6][i]+' · '+p[en?8:7][i]})),{n,mb});
   $('.grid').append(btn)
  }
- const hydro=document.createElement('article');hydro.className='card feature';hydro.dataset.kind='hydro';
- const summary=t('Спроектировал установку для выращивания растений в помещении с искусственным освещением и автоматическим управлением микроклиматом.','I designed an indoor hydroponic system with artificial lighting and automated climate control.');
- hydro.innerHTML='<div class="illustration"><img src="assets/more.svg" alt="" loading="lazy"></div><h3>'+t('Гидропонная установка','Hydroponic system')+'</h3><span class="details">'+t('Гидропоника · Личный проект','Hydroponics · Personal project')+'</span><p>'+summary+'</p><a href="#about">'+t('Обо мне','About me')+' <svg class="down"><use href="#arrow"/></svg></a>';
- $('.grid').append(repairCard(),hydro,clubCard(),kitchenCard(),festivalCard());
+ $('.grid').append(repairCard(),ebbCard(),clubCard(),kitchenCard(),festivalCard());
  applyFilter()
 }
 function applyFilter(){
@@ -193,7 +225,7 @@ $('#lang').onclick=()=>{en=!en;language();try{localStorage.setItem('ak-language'
 try{en=localStorage.getItem('ak-language')==='en'}catch{}
 language();
 function openProjectLink(){
- if(!['#kolibri','#repair','#kitchen','#urban-jungle-2026'].includes(location.hash))return;
+ if(!['#kolibri','#repair','#kitchen','#urban-jungle-2026','#ebb-and-flow'].includes(location.hash))return;
  if(modal.open)modal.close();
  const project=$(location.hash);
  filter=project.dataset.kind;applyFilter();
