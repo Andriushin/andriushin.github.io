@@ -25,6 +25,31 @@ let en=false,current,slide=0,filter='all';
 const t=(ru,eng)=>en?eng:ru, modal=$('dialog');
 const title=n=>(n===300?t('Дом','House'):t('Квартира','Apartment'))+' '+n+t(' м²',' m²');
 const asset=(n,i)=>'assets/'+n+'-'+i+'.webp';
+function openGallery(name,description,slides,pdf){
+ current=slides;slide=0;
+ $('#modalTitle').textContent=name;
+ $('.intro').textContent=description;
+ modal.classList.toggle('photos',!pdf);
+ if(pdf){
+  $('.pdf').href='docs/'+pdf.n+'.pdf';
+  $('.pdf span').textContent=t('Открыть PDF','Open PDF')+' · '+pdf.mb+t(' МБ',' MB')
+ }else $('.pdf').removeAttribute('href');
+ showSlide(0);modal.showModal();modal.scrollTop=0
+}
+function clubCard(){
+ const name=t('Досветка растений в семейном клубе «Колибри»','Supplemental lighting for plants at Kolibri Family Club');
+ const slides=[
+  t('Светильники над растениями в классе','Grow lights above the classroom plants'),
+  t('Подсветка полок стеллажа у окна','Shelf lighting by the window')
+ ].map((caption,i)=>({src:asset('kolibri',i),caption}));
+ const btn=document.createElement('button');
+ btn.id='kolibri';btn.className='card photo-card';btn.dataset.kind='hydro';
+ btn.setAttribute('aria-haspopup','dialog');
+ btn.innerHTML='<div class="illustration"><img src="'+slides[0].src+'" width="1280" height="960" loading="lazy" alt=""></div><div class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></div><span class="details">'+t('Гидропоника · 2 фото','Hydroponics · 2 photos')+'</span>';
+ const description=t('Дополнительный свет для растений включается и выключается с помощью двух розеток-таймеров.','Two plug-in timers switch the supplemental grow lights on and off.');
+ btn.onclick=()=>openGallery(name,description,slides);
+ return btn
+}
 function cards(){
  $('.grid').replaceChildren();
  for(const p of projects){
@@ -32,7 +57,7 @@ function cards(){
   btn.className='card';btn.dataset.kind='home';
   btn.style.setProperty('--light',light);btn.style.setProperty('--dark',dark);
   btn.innerHTML='<div class="cover">'+[order[1],order[0]].map(i=>'<img alt="" loading="lazy" src="'+asset(n,i)+'">').join('')+'</div><div class="cardline"><strong>'+title(n)+'</strong><svg><use href="#open"/></svg></div><span class="details">'+t('Москва · Умный дом · ','Moscow · Smart home · ')+count+t(count===62?' листа':' листов',' sheets')+'</span>';
-  btn.onclick=()=>{current=p;slide=0;$('#modalTitle').textContent=title(n);$('.intro').textContent=p[en?10:9];$('.pdf').href='docs/'+n+'.pdf';$('.pdf span').textContent=t('Открыть PDF','Open PDF')+' · '+mb+t(' МБ',' MB');showSlide(0);modal.showModal();modal.scrollTop=0};
+  btn.onclick=()=>openGallery(title(n),p[en?10:9],order.map(i=>({src:asset(n,i),caption:t('Лист ','Sheet ')+p[6][i]+' · '+p[en?8:7][i]})),{n,mb});
   $('.grid').append(btn)
  }
  for(const [kind,name,when,summary,link,label] of [
@@ -43,6 +68,7 @@ function cards(){
   card.innerHTML='<div class="illustration"><img src="assets/'+(kind==='hydro'?'more':kind)+'.svg" alt="" loading="lazy"></div><h3>'+name+'</h3><span class="details">'+when+'</span><p>'+summary+'</p><a href="'+link+'">'+label+' <svg class="down"><use href="#arrow"/></svg></a>';
   $('.grid').append(card)
  }
+ $('.grid').append(clubCard());
  applyFilter()
 }
 function applyFilter(){
@@ -51,10 +77,10 @@ function applyFilter(){
  $('.empty-projects').hidden=!!$('.grid .card:not([hidden])')
 }
 function showSlide(offset){
- slide=(slide+offset+3)%3;
- const i=current[5][slide],label=t('Лист ','Sheet ')+current[6][i]+' · '+current[en?8:7][i];
- $('.sheet').classList.remove('zoom');$('.sheet img').src=asset(current[0],i);$('.sheet img').alt=label;
- $('.pager span').textContent=label
+ slide=(slide+offset+current.length)%current.length;
+ const {src,caption}=current[slide];
+ $('.sheet').classList.remove('zoom');$('.sheet img').src=src;$('.sheet img').alt=caption;
+ $('.pager span').textContent=(modal.classList.contains('photos')?(slide+1)+' / '+current.length+' · ':'')+caption
 }
 $('.prev').onclick=()=>showSlide(-1);$('.next').onclick=()=>showSlide(1);
 $('.sheet img').onclick=e=>{const s=$('.sheet'),r=e.target.getBoundingClientRect();if(s.classList.toggle('zoom')){s.scrollLeft=(e.clientX-r.left)/r.width*e.target.clientWidth-s.clientWidth/2;s.scrollTop=(e.clientY-r.top)/r.height*e.target.clientHeight-s.clientHeight/2}};
@@ -81,3 +107,11 @@ function language(){
 $('#lang').onclick=()=>{en=!en;language();try{localStorage.setItem('ak-language',en?'en':'ru')}catch{}};
 try{en=localStorage.getItem('ak-language')==='en'}catch{}
 language();
+function openClubLink(){
+ if(location.hash!=='#kolibri'||modal.open)return;
+ filter='hydro';applyFilter();
+ $('#kolibri').scrollIntoView({block:'center',behavior:'instant'});
+ $('#kolibri').click()
+}
+window.addEventListener('hashchange',openClubLink);
+openClubLink();

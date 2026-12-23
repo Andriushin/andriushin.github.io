@@ -106,11 +106,18 @@ section:not(.hero),footer{padding:36px 0 45px}
 .feature h3{margin-top:19px}
 .feature p{font-size:18px;margin:12px 0;max-width:54ch}
 .feature a{font-weight:600;display:inline-flex;align-items:center;gap:8px;padding:5px 0}
-.grid:has(.feature[data-kind=hydro]:not([hidden])) .feature[data-kind=hydro]:last-child{grid-column:1/-1;display:grid;grid-template-columns:48.2% 1fr;column-gap:3.6%;align-content:center;grid-template-rows:1fr auto auto auto 1fr}
-.feature[data-kind=hydro] .illustration{grid-row:1/6}
-.feature[data-kind=hydro] h3{align-self:end}
-.feature[data-kind=hydro] a{align-self:start}
-.grid:has(.card[hidden]) .feature:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:48.2% 1fr;column-gap:3.6%;align-content:center;grid-template-rows:1fr auto auto auto 1fr}
+.photo-card{align-self:start}
+.photo-card .illustration{aspect-ratio:1.65;overflow:hidden;border-radius:14px}
+.photo-card img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;transition:transform .4s}
+.photo-card:is(:hover,:focus-visible) img{transform:scale(1.035)}
+.photo-card .cardline{align-items:flex-start;gap:12px}
+.photos .pdf,.intro:empty{display:none}
+.photos .intro{text-wrap:balance}
+.photos .sheet:not(.zoom){height:min(58dvh,580px)}
+.photos .sheet:not(.zoom) img{max-height:100%;width:100%;height:100%}
+.photos .pager{padding-bottom:0}
+.photos .bar{align-items:flex-start}
+.grid:has(.card[hidden]) .feature[data-kind=repair]:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:48.2% 1fr;column-gap:3.6%;align-content:center;grid-template-rows:1fr auto auto auto 1fr}
 .grid:has(.card[hidden]) .feature:not([hidden]) .illustration{grid-row:1/6}
 .grid:has(.card[hidden]) .feature:not([hidden]) h3{align-self:end}
 .grid:has(.card[hidden]) .feature:not([hidden]) a{align-self:start}
