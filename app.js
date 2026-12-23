@@ -25,12 +25,13 @@ let en=false,current,slide=0,filter='all';
 const t=(ru,eng)=>en?eng:ru, modal=$('dialog');
 const title=n=>(n===300?t('Дом','House'):t('Квартира','Apartment'))+' '+n+t(' м²',' m²');
 const asset=(n,i)=>'assets/'+n+'-'+i+'.webp';
-function openGallery(name,description,slides,pdf){
+function openGallery(name,description,slides,pdf,notice=''){
  current=slides;slide=0;
  modal.classList.toggle('album',slides.length>8);
  modal.classList.toggle('single',slides.length===1);
  $('#thumbnails').replaceChildren();setOverview(false);
  $('#modalTitle').textContent=name;
+ $('.panel .project-notice').textContent=notice;
  $('.intro').textContent=description;
  modal.classList.toggle('photos',!pdf);
  if(pdf){
@@ -53,17 +54,31 @@ function clubCard(){
  btn.onclick=()=>openGallery(name,description,slides);
  return btn
 }
+function singlePhotoCard(id,name,description,caption,width,height,notice=''){
+ const src='assets/'+id+'.webp';
+ const btn=document.createElement('button');
+ btn.id=id;btn.className='card photo-card wide-photo';btn.dataset.kind='hydro';
+ btn.setAttribute('aria-haspopup','dialog');
+ btn.innerHTML='<span class="illustration"><img src="'+src+'" width="'+width+'" height="'+height+'" loading="lazy" alt=""></span><span class="project-copy"><span class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></span><span class="project-notice"></span><span class="details"></span></span>';
+ btn.querySelector('.project-notice').textContent=notice;
+ btn.querySelector('.details').textContent=description;
+ btn.onclick=()=>openGallery(name,description,[{src,caption}],null,notice);
+ return btn
+}
 function kitchenCard(){
  const name=t('Внедрение системы периодического затопления в кухонный гарнитур.','Integrating an ebb and flow system into kitchen cabinetry.');
  const description=t('Свежая зелень, ягоды и съедобные цветы всегда под рукой.','Fresh greens, berries and edible flowers are always within reach.');
- const src='assets/kitchen.webp';
  const caption=t('Растения под подсветкой вдоль кухонной столешницы','Plants under grow lights along the kitchen counter');
- const btn=document.createElement('button');
- btn.id='kitchen';btn.className='card photo-card';btn.dataset.kind='hydro';
- btn.setAttribute('aria-haspopup','dialog');
- btn.innerHTML='<span class="illustration"><img src="'+src+'" width="965" height="1280" loading="lazy" alt=""></span><span class="kitchen-copy"><span class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></span><span class="details">'+description+'</span></span>';
- btn.onclick=()=>openGallery(name,description,[{src,caption}]);
- return btn
+ return singlePhotoCard('kitchen',name,description,caption,965,1280)
+}
+function festivalCard(){
+ const name=t('Фестиваль Urban Jungle 2026','Urban Jungle Festival 2026');
+ const notice=t('Видеоматериалы будут опубликованы позже','Videos will be published later');
+ const description=t(
+  '7 ноября, спустя 1 год и 10 месяцев после рождения в моей голове концепта Ebb and Flow из сантехнических труб, я впервые выступил со своей системой на такую широкую аудиторию.\n\nДва дня подряд рассказывал посетителям «Севкабеля» о том, как я прошёл путь от клубники-земляники, салатов-шпинатов, огурцов-помидоров до монстер-алоказий и прочих бесполезных комнатных красавиц.',
+  'On November 7, a year and ten months after I first dreamed up an ebb and flow system made from plumbing pipes, I presented it to an audience this large for the first time.\n\nFor two days, I told visitors at Sevkabel how I went from growing strawberries and wild strawberries, lettuce and spinach, cucumbers and tomatoes to monsteras, alocasias and other gloriously useless indoor beauties.'
+ );
+ return singlePhotoCard('urban-jungle-2026',name,description,t('Растения на стенде фестиваля Urban Jungle 2026','Plants on display at Urban Jungle Festival 2026'),812,1079,notice)
 }
 function repairCard(){
  const name=t('Ремонт холодильников','Refrigerator repair');
@@ -119,7 +134,7 @@ function cards(){
  const hydro=document.createElement('article');hydro.className='card feature';hydro.dataset.kind='hydro';
  const summary=t('Спроектировал установку для выращивания растений в помещении с искусственным освещением и автоматическим управлением микроклиматом.','I designed an indoor hydroponic system with artificial lighting and automated climate control.');
  hydro.innerHTML='<div class="illustration"><img src="assets/more.svg" alt="" loading="lazy"></div><h3>'+t('Гидропонная установка','Hydroponic system')+'</h3><span class="details">'+t('Гидропоника · Личный проект','Hydroponics · Personal project')+'</span><p>'+summary+'</p><a href="#about">'+t('Обо мне','About me')+' <svg class="down"><use href="#arrow"/></svg></a>';
- $('.grid').append(repairCard(),hydro,clubCard(),kitchenCard());
+ $('.grid').append(repairCard(),hydro,clubCard(),kitchenCard(),festivalCard());
  applyFilter()
 }
 function applyFilter(){
@@ -178,7 +193,7 @@ $('#lang').onclick=()=>{en=!en;language();try{localStorage.setItem('ak-language'
 try{en=localStorage.getItem('ak-language')==='en'}catch{}
 language();
 function openProjectLink(){
- if(!['#kolibri','#repair','#kitchen'].includes(location.hash))return;
+ if(!['#kolibri','#repair','#kitchen','#urban-jungle-2026'].includes(location.hash))return;
  if(modal.open)modal.close();
  const project=$(location.hash);
  filter=project.dataset.kind;applyFilter();

@@ -114,13 +114,24 @@ section:not(.hero),footer{padding:36px 0 45px}
 #repair .backdrop{position:absolute;inset:0;filter:blur(20px) brightness(.66);transform:scale(1.25)}
 #repair img:last-child{position:relative;object-fit:contain;object-position:center;transform:none}
 .photo-card .cardline{align-items:flex-start;gap:12px}
-#kitchen .illustration{display:block;width:100%}
+.wide-photo .illustration{display:block;width:100%}
 #kitchen img{object-position:center 36%}
-#kitchen strong{text-wrap:balance}
-#kitchen .details{margin-top:14px;font-size:18px;text-wrap:pretty}
+#urban-jungle-2026 img{object-position:center 56%}
+.wide-photo strong{text-wrap:balance}
+.wide-photo .details{margin-top:14px;font-size:clamp(16px,1.32vw,18px);text-wrap:pretty;white-space:pre-line}
+.project-notice:not(:empty){display:flex;align-items:baseline;gap:8px;color:var(--accent);font-size:15px;line-height:1.4;letter-spacing:normal;text-wrap:balance}
+.project-notice:not(:empty)::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:#f7802d;transform:translateY(-1px)}
+.project-copy .project-notice:not(:empty){margin-top:10px}
+.panel .project-notice:not(:empty){margin-bottom:16px}
+.photos .project-notice:not(:empty)+.intro{white-space:pre-line;text-wrap:pretty}
 @media(min-width:671px){
- #kitchen:not([hidden]){display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:3vw}
- #kitchen .cardline{margin:0}
+ .wide-photo:not([hidden]){display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:3vw}
+ .wide-photo .cardline{margin:0}
+ #urban-jungle-2026 .illustration{height:100%;aspect-ratio:auto;min-height:clamp(290px,27vw,400px);position:relative}
+ #urban-jungle-2026 img{position:absolute;inset:0}
+ .single:has(.project-notice:not(:empty)) .panel{display:grid;grid-template-columns:43% 1fr;grid-template-rows:auto auto 1fr;column-gap:24px}
+ .single .project-notice:not(:empty)+.intro{font-size:clamp(16px,1.55vw,18px);line-height:1.55}
+ .single:has(.project-notice:not(:empty)) .sheet{grid-area:1/1/4/2;margin:0;height:auto;align-self:center;aspect-ratio:812/1079;width:100%}
 }
 .single .pager{display:none}
 .photos .pdf,.intro:empty{display:none}
