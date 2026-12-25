@@ -84,7 +84,7 @@ function clubCard(){
  const btn=document.createElement('button');
  btn.id='kolibri';btn.className='card photo-card';btn.dataset.kind='hydro';
  btn.setAttribute('aria-haspopup','dialog');
- btn.innerHTML='<div class="illustration"><img src="'+slides[0].src+'" width="1280" height="960" loading="lazy" alt=""></div><div class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></div><span class="details">'+t('Гидропоника · 2 фото','Hydroponics · 2 photos')+'</span>';
+ btn.innerHTML='<div class="illustration"><img src="'+slides[0].src+'" width="1280" height="960" loading="lazy" alt=""></div><div class="cardline"><strong>'+name+'</strong><svg><use href="#open"/></svg></div><span class="details">'+t('2 фото','2 photos')+'</span>';
  const description=t('Дополнительный свет для растений включается и выключается с помощью двух розеток-таймеров.','Two plug-in timers switch the supplemental grow lights on and off.');
  btn.onclick=()=>openGallery(name,description,slides);
  return btn
@@ -157,7 +157,7 @@ function setOverview(visible){
 }
 $('.overview').onclick=()=>setOverview($('#thumbnails').hidden);
 function cards(){
- $('.grid').replaceChildren();
+ $('.grid').replaceChildren(ebbCard(),clubCard(),kitchenCard(),festivalCard());
  for(const p of projects){
   const [n,count,mb,light,dark,order]=p,btn=document.createElement('button');
   btn.className='card';btn.dataset.kind='home';
@@ -166,7 +166,7 @@ function cards(){
   btn.onclick=()=>openGallery(title(n),p[en?10:9],order.map(i=>({src:asset(n,i),caption:t('Лист ','Sheet ')+p[6][i]+' · '+p[en?8:7][i]})),{n,mb});
   $('.grid').append(btn)
  }
- $('.grid').append(repairCard(),ebbCard(),clubCard(),kitchenCard(),festivalCard());
+ $('.grid').append(repairCard());
  applyFilter()
 }
 function applyFilter(){
