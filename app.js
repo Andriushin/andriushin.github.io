@@ -21,7 +21,7 @@ const projects=[
  'Описал сценарии умного дома, показал управление освещением и шторами. Для защиты от протечек предусмотрел датчики и краны перекрытия воды.',
  'I documented smart home scenarios, lighting and curtain controls. The leak protection design includes water sensors and shut-off valves.']
 ];
-let en=false,current,slide=0,filter='all';
+let en=true,current,slide=0,filter='all';
 const t=(ru,eng)=>en?eng:ru, modal=$('dialog');
 const title=n=>(n===300?t('Дом','House'):t('Квартира','Apartment'))+' '+n+t(' м²',' m²');
 const asset=(n,i)=>'assets/'+n+'-'+i+'.webp';
@@ -216,13 +216,14 @@ function language(){
  lamp.title=t('Свет и светлая тема сайта','Lamp and light theme');
  lamp.setAttribute('aria-label',lamp.title);
  $('.cv').href='docs/Kirill-Andriushin-'+t('RU','CV')+'.pdf';
- $$('[data-en]').forEach(x=>{x.dataset.ru??=x.textContent;x.textContent=en?x.dataset.en:x.dataset.ru});
+ $('meta[name="description"]').content=t('Портфолио Кирилла Андрюшина. Электрика, автоматизация жилых домов, проектирование и монтаж.','Kirill Andriushin’s engineering portfolio. Electrical design, installation and home automation.');
+ $$('[data-ru]').forEach(x=>{x.dataset.en??=x.textContent;x.textContent=en?x.dataset.en:x.dataset.ru});
  for(const [sel,ru,eg] of [['.close','Закрыть','Close'],['.prev','Назад','Previous'],['.next','Далее','Next'],['#menu','Меню','Menu'],['canvas','Гидропонная установка. Поверните горшок мышью или стрелками. Клавиша Home вернёт исходный вид.','Hydroponic planter. Drag or press the arrow keys to turn. Press Home to reset.']])$(sel).setAttribute('aria-label',t(ru,eg));
  $('#experience .portrait').alt=t('Кирилл Андрюшин в каске и защитных очках','Kirill Andriushin wearing a hard hat and safety glasses');
  $('#about .portrait').alt=t('Кирилл Андрюшин','Kirill Andriushin');cards()
 }
 $('#lang').onclick=()=>{en=!en;language();try{localStorage.setItem('ak-language',en?'en':'ru')}catch{}};
-try{en=localStorage.getItem('ak-language')==='en'}catch{}
+try{en=localStorage.getItem('ak-language')!=='ru'}catch{}
 language();
 function openProjectLink(){
  if(!['#kolibri','#repair','#kitchen','#urban-jungle-2026','#ebb-and-flow'].includes(location.hash))return;
